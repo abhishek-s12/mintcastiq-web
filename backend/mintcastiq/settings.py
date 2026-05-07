@@ -78,7 +78,8 @@ ALLOWED_HOSTS = [
     '192.168.50.21',
     '127.0.0.1',
     'localhost',
-    'mintcastiq.net'
+    'mintcastiq.net',
+    'web-vm-core.mintcastiq.net'
 ]
 
 ROOT_URLCONF = "mintcastiq.urls"

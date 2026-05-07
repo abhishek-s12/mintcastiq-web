@@ -37,6 +37,7 @@ from .fact_inventory_detail import FactInventoryDetail
 from .fact_player_master import FactPlayerMaster
 from .fact_team_master import FactTeamMaster
 from .fact_users_otp import FactUsersOTP
+from .fact_card_validation import FactCardValidation
 
 # -----------------------------
 # Import Staging Models

@@ -1,0 +1,24 @@
+<h1>Card {{ item.validation_id }} of batch {{ item.batch_id }}</h1>
+
+<div style="display:flex; gap:20px;">
+    <div>
+        <img src="{{ item.card.image.url }}" style="max-width:400px;">
+    </div>
+
+    <div>
+        <h3>Metadata</h3>
+        <p>Player: {{ item.card.player }}</p>
+        <p>Team: {{ item.card.team }}</p>
+        <p>Set: {{ item.card.set }}</p>
+        <p>Subset: {{ item.card.subset }}</p>
+        <p>Card #: {{ item.card.card_number }}</p>
+        <p>Parallel: {{ item.card.parallel }}</p>
+    </div>
+</div>
+
+<form action="{% url 'moderator_action' item.validation_id %}" method="post">
+    {% csrf_token %}
+    <button name="action" value="approve">Approve</button>
+    <button name="action" value="reject">Reject</button>
+    <button name="action" value="resubmit">Resubmit</button>
+</form>
