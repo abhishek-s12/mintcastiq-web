@@ -5,7 +5,8 @@ from django.utils import timezone
 
 load_dotenv()
 
-USE_TZ = "America/Chicago"
+TIME_ZONE = "America/Chicago"
+USE_TZ = True
 
 DATABASES = {
     "default": {
@@ -13,7 +14,7 @@ DATABASES = {
         "NAME": os.getenv("POSTGRES_DB"),
         "USER": os.getenv("POSTGRES_USER"),
         "PASSWORD": os.getenv("POSTGRES_PASSWORD"),
-        "HOST": os.getenv("DB_IP"),
+        "HOST": os.getenv("DB_HOST"),
         "PORT": os.getenv("POSTGRES_PORT", "5432"),
     }
 }
@@ -74,9 +75,11 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 ALLOWED_HOSTS = [
-    '192.168.50.74',
+    '192.168.50.21',
     '127.0.0.1',
-    'localhost'
+    'localhost',
+    'mintcastiq.net',
+    'web-vm-core.mintcastiq.net'
 ]
 
 ROOT_URLCONF = "mintcastiq.urls"
