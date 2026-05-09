@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=65", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mintcastiq"
+version = "0.1.0"
+description = "MintCastIQ Web Backend + Embedded CLI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+authors = [
+    { name = "Tony" }
+]
+
+keywords = ["mintcastiq", "cli", "checklist", "parser", "forensics", "django"]
+
+# Core dependencies for both Django + CLI
+dependencies = [
+    "django>=5.0",
+    "psycopg[binary]>=3.1",
+    "pillow>=10.0",
+    "whitenoise>=6.0",
+    "click>=8.1",
+]
+
+# Console script entrypoint
+[project.scripts]
+mintcastiq-cli = "mintcastiq.cli.dispatcher:main"
+
+# Setuptools configuration
+[tool.setuptools]
+package-dir = {"" = "backend"}
+packages = ["mintcastiq"]
+
+[tool.setuptools.package-data]
+mintcastiq = ["**/*.json", "**/*.schema.json"]
+
+# Black formatting
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+# Ruff linting
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+# Pytest configuration
+[tool.pytest.ini_options]
+pythonpath = ["backend"]
+addopts = "-q"

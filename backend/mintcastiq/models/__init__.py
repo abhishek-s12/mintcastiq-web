@@ -64,6 +64,12 @@ from .checklist_upload import ChecklistUpload
 from .staging.staging_checklist_row import StagingChecklistRow
 from .fact_checklist_entry import FactChecklistEntry
 
+#------------------------------
+# Import Reference Models
+#------------------------------
+from .ref_team import Team
+from .ref_team_alias import TeamAlias
+
 __all__ = [
     "DimSet", "DimCard", "DimParallel", "DimGrade", "DimUsers", "FactSessions",
     "DimParallelSet", "DimCardParallel",
@@ -73,5 +79,5 @@ __all__ = [
     "BaseIdentity", "SoftDeleteMixin", "ActiveManager",
     "StagedPlayerTeam", "StagedCardEvent", "StagedCard",
     "StagedInventoryDetail", "StagedInventory", "StagedParallel",
-    "StagedPlayerMaster", "StagedSet", "StagedTeamMaster"
+    "StagedPlayerMaster", "StagedSet", "StagedTeamMaster", "Team", "TeamAlias"
 ]
