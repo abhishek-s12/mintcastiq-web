@@ -27,7 +27,7 @@ dependencies = [
 
 # Console script entrypoint
 [project.scripts]
-mintcastiq-cli = "mintcastiq.cli.dispatcher:main"
+mintcastiq-cli = "mintcastiq.cli.cli:cli"
 
 # Setuptools configuration
 [tool.setuptools]

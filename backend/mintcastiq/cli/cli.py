@@ -1,24 +1,26 @@
-import sys
-import os
+"""
+MintCastIQ CLI (Click-based)
+
+This module provides the Click command group and the `parse` command.
+It is designed to run *inside* the Django project without sys.path hacks
+and without referencing the old standalone mintcastiq_cli package.
+
+All Django initialization is done lazily inside the command function.
+"""
+
 import json
 import logging
+import os
+import sys
 import click
 import django
 
-# ----------------------------------------------------------------------
-# Ensure backend is on sys.path BEFORE any Django imports
-# ----------------------------------------------------------------------
-BACKEND_ROOT = "/opt/mintcastiq_web/backend"
-if BACKEND_ROOT not in sys.path:
-    sys.path.insert(0, BACKEND_ROOT)
+from pathlib import Path
 
-# ----------------------------------------------------------------------
-# Import vendor parser (safe: does NOT import Django)
-# ----------------------------------------------------------------------
-from mintcastiq_cli.parser_beckett_txt import parse_beckett_file
+# Local imports (inside unified project)
+from mintcastiq.cli.dispatcher import dispatch_parse
 
 logger = logging.getLogger(__name__)
-print("Init LOGGER...")
 
 
 # ======================================================================
@@ -34,10 +36,13 @@ def cli():
 # PARSE COMMAND
 # ======================================================================
 @cli.command()
-@click.option("-i", "--input", "input_path", required=True, help="Input TXT file")
-@click.option("-o", "--output", "output_path", required=True, help="Output JSON file")
+@click.option("-i", "--input", "input_path", required=True, type=click.Path(exists=True),
+              help="Input checklist file (TXT, CSV, XLSX, etc.)")
+@click.option("-o", "--output", "output_path", required=False, type=click.Path(),
+              help="Output JSON file (required unless using --dry-run)")
 @click.option("-c", "--company", "company", required=True,
-              type=click.Choice(["beckett"]), help="Vendor format")
+              type=click.Choice(["beckett", "ludex", "topps", "psa", "pricecharting"]),
+              help="Vendor format")
 @click.option("--sport", required=True)
 @click.option("--set-year", required=True, type=int)
 @click.option("--publisher", required=True)
@@ -47,33 +52,40 @@ def cli():
 def parse(input_path, output_path, company, sport, set_year, publisher, set_name, dry_run, debug):
     """
     Parse a vendor checklist file into MintCastIQ JSON format.
+
+    Deterministic sequence:
+    1. Initialize Django
+    2. Load dim_set rows
+    3. Dispatch to vendor parser
+    4. Normalize + validate
+    5. Dry-run or write output
     """
 
     # ------------------------------------------------------------------
     # 1. Django Initialization
     # ------------------------------------------------------------------
     if debug:
-        print("DEBUG: Setting up Django...")
+        print("DEBUG: Initializing Django...")
 
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "mintcastiq.settings")
     django.setup()
 
-    # Import Django modules *after* setup
     from mintcastiq.models.dim_set import DimSet
 
     if debug:
         print("DEBUG: Django initialized.")
-        print("DEBUG: Importing DimSet...")
+        print("DEBUG: Querying DimSet...")
 
     # ------------------------------------------------------------------
     # 2. Load dim_set rows
     # ------------------------------------------------------------------
+    print(f"Sport={sport}, Year={set_year}, Publisher={publisher}, Set={set_name}")
     dim_set_rows = list(
         DimSet.objects.filter(
             sport=sport,
             set_year=set_year,
             publisher=publisher,
-            set_name=set_name
+            set_name=set_name,
         )
     )
 
@@ -86,24 +98,22 @@ def parse(input_path, output_path, company, sport, set_year, publisher, set_name
         sys.exit(1)
 
     # ------------------------------------------------------------------
-    # 3. Read input file
+    # 3. Dispatch to vendor parser
     # ------------------------------------------------------------------
-    with open(input_path, "r", encoding="utf-8") as f:
-        lines = f.readlines()
-
-    # ------------------------------------------------------------------
-    # 4. Dispatch to vendor parser
-    # ------------------------------------------------------------------
-    if company == "beckett":
-        cards = parse_beckett_file(lines, dim_set_rows)
-    else:
-        logger.error(f"Unsupported vendor: {company}")
+    try:
+        cards = dispatch_parse(
+            input_path=Path(input_path),
+            vendor=company,
+            dim_set_rows=dim_set_rows,
+        )
+    except Exception as exc:
+        logger.error(f"Parser failed: {exc}")
         sys.exit(1)
-
-    print(f"Parsed {len(cards)} cards.")
+    num_cards = len(cards)
+    print(f"Read {num_cards} cards.")
 
     # ------------------------------------------------------------------
-    # 5. Dry run
+    # 4. Dry run mode
     # ------------------------------------------------------------------
     if dry_run:
         print("Dry run mode enabled. Showing first 20 cards:")
@@ -112,12 +122,20 @@ def parse(input_path, output_path, company, sport, set_year, publisher, set_name
         return
 
     # ------------------------------------------------------------------
-    # 6. Write output JSON
+    # 5. Normal output mode
     # ------------------------------------------------------------------
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(cards, f, indent=2)
+    if not output_path:
+        raise click.UsageError(
+            "Output file required unless using --dry-run"
+        )
 
-    print(f"Output written to {output_path}")
+    try:
+        with open(output_path, "w", encoding="utf-8") as f:
+            json.dump(cards, f, indent=2)
+        print(f"Output written to {output_path}")
+    except Exception as exc:
+        logger.error(f"Failed to write output: {exc}")
+        sys.exit(1)
 
 
 # ======================================================================
