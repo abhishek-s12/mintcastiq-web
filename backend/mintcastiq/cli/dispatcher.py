@@ -1,72 +1,48 @@
 # mintcastiq_cli/dispatcher.py
 
 """
-Dispatcher for MintCastIQ checklist parsers.
+Dispatcher for MintCastIQ vendor parsers.
 
-This module does NOT auto-detect vendors.
-The vendor is ALWAYS provided explicitly via the CLI (-c / --checklist-type).
-
-The dispatcher simply maps:
-    vendor + file extension → parser function
+This module:
+- Loads the input file
+- Selects the correct vendor parser
+- Returns parsed card rows (list of dicts)
 """
 
 from pathlib import Path
+from typing import List, Dict, Any
 
-# Vendor parsers
-from .parser_beckett_txt import parse_beckett_txt
-from  .parser_ludex import parse_ludex_txt
-from .parser_topps import parse_topps_txt
-from .parser_psa_excel import parse_psa_excel
-from .parser_pricecharting_csv import parse_pricecharting_csv
+from mintcastiq.cli.parser_beckett_txt import parse_beckett_file
 
 
-# ------------------------------------------------------------
-# Dispatcher
-# ------------------------------------------------------------
-def dispatch_parser(vendor: str, file_path: str):
+def dispatch_parse(input_path: Path, vendor: str, dim_set_rows) -> List[Dict[str, Any]]:
     """
-    Return the correct parser function for the given vendor and file extension.
+    Deterministically dispatch to the correct vendor parser.
 
-    vendor: one of:
-        beckett, topps, fanatics, ludex, psa, pricecharting
+    Args:
+        input_path: Path to the raw checklist file
+        vendor: Vendor name ("beckett", "ludex", etc.)
+        dim_set_rows: Django queryset/list of DimSet rows
 
-    file_path: path to the input file (.txt, .csv, .xlsx)
+    Returns:
+        List of parsed card dictionaries
     """
-    ext = Path(file_path).suffix.lower()
 
-    # ----------------------------
-    # Beckett TXT
-    # ----------------------------
-    if vendor == "beckett" and ext == ".txt":
-        return parse_beckett_txt
+    # ------------------------------------------------------------
+    # 1. Load file lines
+    # ------------------------------------------------------------
+    with open(input_path, "r", encoding="utf-8") as f:
+        lines = f.readlines()
 
-    # ----------------------------
-    # Ludex TXT (stub)
-    # ----------------------------
-    if vendor == "ludex" and ext == ".txt":
-        return parse_ludex_txt
+    # ------------------------------------------------------------
+    # 2. Vendor dispatch
+    # ------------------------------------------------------------
+    vendor = vendor.lower()
 
-    # ----------------------------
-    # Topps TXT (stub)
-    # ----------------------------
-    if vendor == "topps" and ext == ".txt":
-        return parse_topps_txt
+    if vendor == "beckett":
+        return parse_beckett_file(lines, dim_set_rows)
 
-    # ----------------------------
-    # PSA Excel (stub)
-    # ----------------------------
-    if vendor == "psa" and ext in (".xls", ".xlsx"):
-        return parse_psa_excel
-
-    # ----------------------------
-    # PriceCharting CSV (stub)
-    # ----------------------------
-    if vendor == "pricecharting" and ext == ".csv":
-        return parse_pricecharting_csv
-
-    # ----------------------------
-    # Unsupported combination
-    # ----------------------------
-    raise ValueError(
-        f"No parser available for vendor='{vendor}', extension='{ext}'"
-    )
+    # ------------------------------------------------------------
+    # 3. Unsupported vendor
+    # ------------------------------------------------------------
+    raise ValueError(f"Unsupported vendor: {vendor}")
