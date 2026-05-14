@@ -116,3 +116,4 @@ def parse_beckett_file(lines: List[str], dim_set_rows) -> List[Dict[str, Any]]:
     parser = BeckettParser(dim_set_rows)
     return parser.parse(lines)
 
+

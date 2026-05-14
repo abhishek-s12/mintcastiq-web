@@ -1,35 +1,28 @@
 # domain/models/dim_card.py
 from django.db import models
-from .base_identity import BaseIdentity
+from django.utils import timezone
 from .dim_set import DimSet
 from .ref_team import Team
 
 
-class DimCard(BaseIdentity):
-    """
-    Canonical card identity.
-    Identity is computed in Python/CLI → checksum (hex SHA-256).
-    """
+class DimCard(models.Model):
 
     identity_fields = (
-        "dim_set_id",
+        "subset_id",
         "card_number",
-        "player_name",
-        "team_name",
+        "player",
+        "team",
     )
 
-    friendly_name_template = "{dim_set.friendly_name} #{card_number} - {player_name}"
-
-    dim_set = models.ForeignKey(DimSet, on_delete=models.CASCADE)
-    team = models.ForeignKey(Team, on_delete=models.SET_NULL, null=True)
-
+    id = models.AutoField(primary_key=True)
+    subset = models.ForeignKey(DimSet, on_delete=models.CASCADE)
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, null=True)
     card_number = models.CharField(max_length=32)
-    player_name = models.CharField(max_length=128)
-    team_name = models.CharField(max_length=128)
+    player = models.CharField(max_length=128)
+    sha256 = models.BinaryField(unique=True, editable=False)
+    updated_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
         db_table = "dim_card"
-        constraints = [
-            models.UniqueConstraint(fields=["checksum"], name="uq_dim_card_checksum"),
-        ]
+
 

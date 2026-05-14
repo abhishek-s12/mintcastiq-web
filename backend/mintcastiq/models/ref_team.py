@@ -13,4 +13,4 @@ class Team(models.Model):
         unique_together = ("sport", "name")
 
     def __str__(self):
-        return f"{self.city} {self.mascot}" if self.city and self.mascot else self.name
+        return f"{self.name} ({self.sport})"

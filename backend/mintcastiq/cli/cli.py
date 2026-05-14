@@ -19,6 +19,7 @@ from pathlib import Path
 
 # Local imports (inside unified project)
 from mintcastiq.cli.dispatcher import dispatch_parse
+from mintcastiq.cli.json_builder import build_json_from_flat_cards
 
 logger = logging.getLogger(__name__)
 
@@ -27,39 +28,44 @@ logger = logging.getLogger(__name__)
 # CLICK ROOT
 # ======================================================================
 @click.group()
-def cli():
+def mintcastiq_cli():
     """MintCastIQ Checklist Parser CLI"""
     pass
 
 
-# ======================================================================
-# PARSE COMMAND
-# ======================================================================
-@cli.command()
-@click.option("-i", "--input", "input_path", required=True, type=click.Path(exists=True),
-              help="Input checklist file (TXT, CSV, XLSX, etc.)")
-@click.option("-o", "--output", "output_path", required=False, type=click.Path(),
-              help="Output JSON file (required unless using --dry-run)")
-@click.option("-c", "--company", "company", required=True,
-              type=click.Choice(["beckett", "ludex", "topps", "psa", "pricecharting"]),
-              help="Vendor format")
-@click.option("--sport", required=True)
-@click.option("--set-year", required=True, type=int)
-@click.option("--publisher", required=True)
-@click.option("--set-name", required=True)
-@click.option("--dry-run", is_flag=True, default=False)
-@click.option("--debug", is_flag=True, default=False)
-def parse(input_path, output_path, company, sport, set_year, publisher, set_name, dry_run, debug):
+@mintcastiq_cli.command(help="Parse a vendor checklist file into MintCastIQ JSON format.")
+@click.option(
+    "-i", "--input", "input_path",
+    required=True,
+    type=click.Path(exists=True),
+    help="Input checklist file (TXT, CSV, XLSX, etc.)."
+)
+@click.option(
+    "-o", "--output", "output_path",
+    required=False,
+    type=click.Path(),
+    help="Output JSON file (required unless using --dry-run)."
+)
+@click.option(
+    "-c", "--company", "company",
+    required=True,
+    type=click.Choice(["beckett", "ludex", "topps", "psa", "pricecharting"]),
+    help="Vendor format to use for parsing."
+)
+@click.option("--sport", required=True, help="Sport name (e.g., Baseball, Football).")
+@click.option("--set-year", required=True, type=int, help="Set release year.")
+@click.option("--publisher", required=True, help="Publisher name (e.g., Topps, Panini).")
+@click.option("--set-name", required=True, help="Set name (e.g., Series 1, Select).")
+@click.option("--dry-run", is_flag=True, default=False, help="Parse but do not write to the database.")
+@click.option("--debug", is_flag=True, default=False, help="Enable debug logging.")
+@click.pass_context
+def parse(ctx, input_path, output_path, company, sport, set_year, publisher, set_name, dry_run, debug):
     """
     Parse a vendor checklist file into MintCastIQ JSON format.
-
-    Deterministic sequence:
-    1. Initialize Django
-    2. Load dim_set rows
-    3. Dispatch to vendor parser
-    4. Normalize + validate
-    5. Dry-run or write output
     """
+    # your logic here
+    # pass
+
 
     # ------------------------------------------------------------------
     # 1. Django Initialization
@@ -97,6 +103,8 @@ def parse(input_path, output_path, company, sport, set_year, publisher, set_name
         logger.error("No dim_set rows found for this set. Cannot continue.")
         sys.exit(1)
 
+    dim_set_lookup = { row.id: row.raw_name for row in dim_set_rows }
+
     # ------------------------------------------------------------------
     # 3. Dispatch to vendor parser
     # ------------------------------------------------------------------
@@ -131,7 +139,18 @@ def parse(input_path, output_path, company, sport, set_year, publisher, set_name
 
     try:
         with open(output_path, "w", encoding="utf-8") as f:
-            json.dump(cards, f, indent=2)
+            f.write(
+                build_json_from_flat_cards(
+                    cards,
+                    set_year,
+                    publisher,
+                    set_name,
+                    sport,
+                    dim_set_lookup
+                )
+            )
+            # json.dump(cards, f, indent=2)
+
         print(f"Output written to {output_path}")
     except Exception as exc:
         logger.error(f"Failed to write output: {exc}")
@@ -142,4 +161,4 @@ def parse(input_path, output_path, company, sport, set_year, publisher, set_name
 # ENTRYPOINT
 # ======================================================================
 if __name__ == "__main__":
-    cli()
+    mintcastiq_cli()

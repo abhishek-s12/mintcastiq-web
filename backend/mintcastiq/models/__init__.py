@@ -16,17 +16,10 @@ from .base_identity import BaseIdentity
 # Import Dimension Models   
 # -----------------------------
 from .dim_set import DimSet
-from .dim_parallel import DimParallel
 from .dim_card import DimCard   
 from .dim_grade import DimGrade  
 from .dim_users import DimUsers    
-from .fact_sessions import FactSessions    
-
-# ----------------------------- 
-# Import Glue Models (NEW)
-# -----------------------------
-from .dim_parallel_set import DimParallelSet
-from .dim_card_parallel import DimCardParallel
+from .fact_sessions import FactSessions
 
 # ----------------------------- 
 # Import Fact Models    
@@ -40,19 +33,6 @@ from .fact_users_otp import FactUsersOTP
 from .fact_card_validation import FactCardValidation
 
 # -----------------------------
-# Import Staging Models
-# -----------------------------
-from .staging.staged_bridge_player_team import StagedPlayerTeam
-from .staging.staged_card_event import StagedCardEvent
-from .staging.staged_card import StagedCard
-from .staging.staged_inventory_detail import StagedInventoryDetail
-from .staging.staged_inventory import StagedInventory
-from .staging.staged_parallel import StagedParallel
-from .staging.staged_player_master import StagedPlayerMaster
-from .staging.staged_set import StagedSet
-from .staging.staged_team_master import StagedTeamMaster
-
-# -----------------------------
 # Import Helper Models
 # -----------------------------
 from .bridge_player_team import BridgePlayerTeam
@@ -61,8 +41,8 @@ from .bridge_player_team import BridgePlayerTeam
 # Import Checklist Ingest Models
 # -----------------------------
 from .checklist_upload import ChecklistUpload
-from .staging.staging_checklist_row import StagingChecklistRow
-from .fact_checklist_entry import FactChecklistEntry
+from .staging.stg_card import StgCard
+
 
 #------------------------------
 # Import Reference Models
@@ -71,13 +51,10 @@ from .ref_team import Team
 from .ref_team_alias import TeamAlias
 
 __all__ = [
-    "DimSet", "DimCard", "DimParallel", "DimGrade", "DimUsers", "FactSessions",
-    "DimParallelSet", "DimCardParallel",
+    "DimSet", "DimCard", "DimGrade", "DimUsers", "FactSessions",
     "FactCardEvents", "FactInventory", "FactInventoryDetail",
     "FactPlayerMaster", "FactTeamMaster", "FactUsersOTP",
-    "BridgePlayerTeam", "ChecklistUpload", "StagingChecklistRow", "FactChecklistEntry",
+    "BridgePlayerTeam", "ChecklistUpload",
     "BaseIdentity", "SoftDeleteMixin", "ActiveManager",
-    "StagedPlayerTeam", "StagedCardEvent", "StagedCard",
-    "StagedInventoryDetail", "StagedInventory", "StagedParallel",
-    "StagedPlayerMaster", "StagedSet", "StagedTeamMaster", "Team", "TeamAlias"
+    "Team", "TeamAlias", "StgCard"
 ]

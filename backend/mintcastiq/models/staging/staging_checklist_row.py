@@ -60,7 +60,7 @@ class StagingChecklistRow(models.Model):
     )
 
     parallel_fk = models.ForeignKey(
-        "DimParallel",
+        "RefParallel",
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
