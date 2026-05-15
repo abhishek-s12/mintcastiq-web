@@ -24,16 +24,19 @@ from mintcastiq.cli.json_builder import build_json_from_flat_cards
 logger = logging.getLogger(__name__)
 
 
-# ======================================================================
-# CLICK ROOT
-# ======================================================================
+# ------------------------------------------------------------
+# Main CLI group
+# ------------------------------------------------------------
 @click.group()
 def mintcastiq_cli():
-    """MintCastIQ Checklist Parser CLI"""
+    """MintCastIQ CLI"""
     pass
 
 
-@mintcastiq_cli.command(help="Parse a vendor checklist file into MintCastIQ JSON format.")
+# ------------------------------------------------------------
+# PARSE COMMAND
+# ------------------------------------------------------------
+@mintcastiq_cli.command("parse", help="Parse a vendor checklist file into MintCastIQ JSON format.")
 @click.option(
     "-i", "--input", "input_path",
     required=True,
@@ -52,19 +55,35 @@ def mintcastiq_cli():
     type=click.Choice(["beckett", "ludex", "topps", "psa", "pricecharting"]),
     help="Vendor format to use for parsing."
 )
-@click.option("--sport", required=True, help="Sport name (e.g., Baseball, Football).")
-@click.option("--set-year", required=True, type=int, help="Set release year.")
-@click.option("--publisher", required=True, help="Publisher name (e.g., Topps, Panini).")
-@click.option("--set-name", required=True, help="Set name (e.g., Series 1, Select).")
-@click.option("--dry-run", is_flag=True, default=False, help="Parse but do not write to the database.")
-@click.option("--debug", is_flag=True, default=False, help="Enable debug logging.")
+@click.option("--sport", required=True)
+@click.option("--set-year", required=True, type=int)
+@click.option("--publisher", required=True)
+@click.option("--set-name", required=True)
+@click.option("--dry-run", is_flag=True, default=False)
+@click.option("--debug", is_flag=True, default=False)
 @click.pass_context
-def parse(ctx, input_path, output_path, company, sport, set_year, publisher, set_name, dry_run, debug):
-    """
-    Parse a vendor checklist file into MintCastIQ JSON format.
-    """
-    # your logic here
-    # pass
+def parse_cmd(ctx, input_path, output_path, company, sport, set_year, publisher, set_name, dry_run, debug):
+    """Parse vendor checklist into MintCastIQ JSON."""
+    # your parse logic here
+    pass
+
+
+# ------------------------------------------------------------
+# INGEST JSON COMMAND
+# ------------------------------------------------------------
+@mintcastiq_cli.command("ingest-json", help="Stage JSON into database")
+@click.argument("json_path", type=click.Path(exists=True))
+@click.option("--dry-run", is_flag=True, default=False, help="Show rows that would be inserted.")
+@click.pass_context
+def ingest_json_cmd(ctx, json_path, dry_run):
+    from mintcastiq.cli.ingest_json import ingest_json_to_staging, ingest_json_dry_run
+
+    if dry_run:
+        ingest_json_dry_run(json_path)
+        return
+
+    count = ingest_json_to_staging(json_path)
+    click.echo(f"Ingested {count} rows into stg_card.")
 
 
     # ------------------------------------------------------------------
@@ -156,6 +175,11 @@ def parse(ctx, input_path, output_path, company, sport, set_year, publisher, set
         logger.error(f"Failed to write output: {exc}")
         sys.exit(1)
 
+def ingest_json_command(json_path):
+    from mintcastiq.cli.ingest_json import ingest_json_to_staging
+
+    count = ingest_json_to_staging(json_path)
+    click.echo(f"Ingested {count} rows into stg_card.")
 
 # ======================================================================
 # ENTRYPOINT
