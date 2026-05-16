@@ -1,5 +1,7 @@
 import json
 from django.db import connection
+from django.utils import timezone
+
 
 def ingest_json_to_staging(json_path):
     with open(json_path, "r", encoding="utf-8") as f:
@@ -9,56 +11,59 @@ def ingest_json_to_staging(json_path):
     publisher = data.get("publisher")
     set_name = data.get("set_name")
     sport = data.get("sport")
+    league = data.get("league")
 
     subsets = data.get("subsets", [])
     total_inserted = 0
+    now = timezone.now()
 
     with connection.cursor() as cursor:
         for subset in subsets:
-            subset_id = subset["subset_id"]
-            subset_name = subset["subset_name"]
+            subset_id = subset.get("subset_id")
+            subset_name = subset.get("subset_name")
 
-            for card in subset["cards"]:
+            for card in subset.get("cards", []):
                 cursor.execute(
                     """
                     INSERT INTO stg_card (
-                        set_year, 
-                        publisher, 
-                        set_name, 
-                        sport, 
-                        subset_id, 
-                        subset_name, 
-                        card_number, 
-                        player, 
-                        team, 
-                        raw, 
-                        json_path
+                        set_year,
+                        publisher,
+                        set_name,
+                        sport,
+                        league,
+                        subset_id,
+                        subset_name,
+                        card_number,
+                        player,
+                        team,
+                        raw,
+                        json_path,
+                        loaded_at
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """,
                     [
                         set_year,
                         publisher,
                         set_name,
                         sport,
+                        league,
                         subset_id,
                         subset_name,
                         card.get("card_number"),
-                        card["player"],
-                        card["team"],
-                        card["raw"],
-                        json_path
+                        card.get("player"),
+                        card.get("team"),
+                        card.get("raw"),
+                        json_path,
+                        now,
                     ],
                 )
                 total_inserted += 1
 
     return total_inserted
 
+
 def ingest_json_dry_run(json_path, limit=20):
-    """
-    Dry-run mode: load JSON and print the first N rows that would be inserted.
-    Does NOT write to the database.
-    """
     with open(json_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
@@ -66,22 +71,20 @@ def ingest_json_dry_run(json_path, limit=20):
     rows = []
 
     for subset in subsets:
-        sid = subset["subset_id"]
-        for card in subset["cards"]:
+        sid = subset.get("subset_id")
+        for card in subset.get("cards", []):
             rows.append({
                 "subset_id": sid,
                 "card_number": card.get("card_number"),
-                "player": card["player"],
-                "team": card["team"],
-                "raw": card["raw"],
+                "player": card.get("player"),
+                "team": card.get("team"),
+                "raw": card.get("raw"),
             })
 
     total = len(rows)
     preview = rows[:limit]
 
-    print(f"[DRY RUN] JSON contains {total} rows.")
-    print(f"Showing first {len(preview)} rows:\n")
-
+    print(f"[DRY RUN] JSON contains {total} rows.\n")
     for i, row in enumerate(preview, start=1):
         print(f"{i:02d}. subset_id={row['subset_id']} | "
               f"card_number={row['card_number']} | "

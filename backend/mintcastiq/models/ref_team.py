@@ -1,16 +1,27 @@
 # domain/models/team.py
 from django.db import models
+from .enums import SportEnum, LeagueEnum
 
+class RefTeam(models.Model):
+    name = models.CharField(max_length=100)
 
-class Team(models.Model):
-    sport = models.CharField(max_length=32)
-    name = models.CharField(max_length=128)   # Canonical team name
-    city = models.CharField(max_length=128, blank=True, null=True)
-    mascot = models.CharField(max_length=64, blank=True, null=True)
+    sport = models.CharField(
+        max_length=20,
+        choices=SportEnum.choices
+    )
+
+    league = models.CharField(
+        max_length=20,
+        choices=LeagueEnum.choices
+    )
+
+    # Optional: city, abbreviation, etc.
+    city = models.CharField(max_length=100, null=True, blank=True)
+    abbreviation = models.CharField(max_length=10, null=True, blank=True)
 
     class Meta:
         db_table = "ref_team"
-        unique_together = ("sport", "name")
+        unique_together = ("league", "sport", "name")
 
     def __str__(self):
-        return f"{self.name} ({self.sport})"
+        return f"{self.name} ({self.league})"

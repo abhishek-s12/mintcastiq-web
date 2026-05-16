@@ -1,34 +1,29 @@
 """
-Beckett TXT Checklist Parser (Deterministic)
+Beckett TXT Checklist Parser (Deterministic, FK-aware)
 
-Rules:
-- Subset boundaries come ONLY from dim_set.raw_name (lowercased).
-- A subset header is a line that exactly matches a raw_name.
-- Card lines must contain a comma separating player and team.
-- Noise lines (eBay, Shop For, etc.) are ignored.
+Uses dim_set.raw_name to detect subset headers.
+Outputs:
+- subset_id (FK to dim_set)
+- subset_name (canonical)
+- raw_subset_name (optional)
 """
 
 import logging
 from typing import List, Dict, Any
+import re
 
 logger = logging.getLogger(__name__)
+CARDNUM_RE = re.compile(r"^[0-9A-Za-z-]+$")
 
 
 class BeckettParser:
-    """
-    Deterministic Beckett TXT checklist parser.
-    """
-
     def __init__(self, dim_set_rows):
         """
-        Build a lookup of subset header → subset_id.
-
-        Example:
-            "base set" → 123
-            "rookies"  → 124
+        Build lookup:
+            raw_name.lower() → (id, subset_name)
         """
         self.subset_lookup = {
-            row.raw_name.strip().lower(): row.id
+            row.raw_name.strip().lower(): (row.id, row.subset_name)
             for row in dim_set_rows
             if row.raw_name
         }
@@ -36,48 +31,23 @@ class BeckettParser:
         if not self.subset_lookup:
             logger.warning("BeckettParser initialized with empty subset lookup.")
 
-    # ------------------------------------------------------------------
-    # Main parse loop
-    # ------------------------------------------------------------------
     def parse(self, lines: List[str]) -> List[Dict[str, Any]]:
-        """
-        Parse raw TXT lines into card objects.
-
-        Returns:
-            [
-                {
-                    "subset_id": int,
-                    "player": str,
-                    "team": str,
-                    "raw": str,
-                },
-                ...
-            ]
-        """
         current_subset_id = None
+        current_subset_name = None
         cards: List[Dict[str, Any]] = []
 
         for raw_line in lines:
             line = raw_line.strip()
-
             if not line:
                 continue
 
             lower = line.lower()
 
             # ----------------------------------------------------------
-            # Noise filtering
-            # ----------------------------------------------------------
-            if "ebay" in lower or "shop for" in lower:
-                logger.debug(f"Ignoring noise line: {line}")
-                continue
-
-            # ----------------------------------------------------------
-            # Subset header detection
+            # Subset header detection (exact match to raw_name)
             # ----------------------------------------------------------
             if lower in self.subset_lookup:
-                current_subset_id = self.subset_lookup[lower]
-                logger.debug(f"Detected subset header '{line}' → ID {current_subset_id}")
+                current_subset_id, current_subset_name = self.subset_lookup[lower]
                 continue
 
             # ----------------------------------------------------------
@@ -85,35 +55,37 @@ class BeckettParser:
             # ----------------------------------------------------------
             if "," in line and current_subset_id:
                 try:
-                    player, team = [x.strip() for x in line.split(",", 1)]
+                    left, team_raw = [x.strip() for x in line.split(",", 1)]
                 except ValueError:
-                    logger.warning(f"Malformed card line (cannot split): {line}")
+                    logger.warning(f"Malformed card line: {line}")
                     continue
 
+                team_parts = [x.strip() for x in team_raw.split(",")]
+                team = team_parts[0]
+                tags = team_parts[1:] if len(team_parts) > 1 else []
+
+                parts = left.split(" ", 1)
+                if len(parts) == 2 and CARDNUM_RE.match(parts[0]):
+                    card_number = parts[0]
+                    player = parts[1]
+                else:
+                    card_number = None
+                    player = left
+
                 cards.append({
-                    "subset_id": current_subset_id,
+                    "subset_id": current_subset_id,          # FK to dim_set
+                    "subset_name": current_subset_name,      # canonical
+                    "raw_subset_name": lower,                # optional
+                    "card_number": card_number,
                     "player": player,
                     "team": team,
+                    "tags": tags,
                     "raw": line,
                 })
-                continue
-
-            # ----------------------------------------------------------
-            # Unclassified line
-            # ----------------------------------------------------------
-            logger.debug(f"Ignoring unclassified line: {line}")
 
         return cards
 
 
-# ----------------------------------------------------------------------
-# Backwards-compatible wrapper for CLI
-# ----------------------------------------------------------------------
 def parse_beckett_file(lines: List[str], dim_set_rows) -> List[Dict[str, Any]]:
-    """
-    Backwards-compatible wrapper used by the CLI dispatcher.
-    """
     parser = BeckettParser(dim_set_rows)
     return parser.parse(lines)
-
-

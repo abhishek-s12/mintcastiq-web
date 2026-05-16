@@ -1,53 +1,35 @@
 import json
+from collections import defaultdict
 
-def normalize(s):
-    if s is None:
-        return None
-    return s.strip().upper()
 
-def build_json_from_flat_cards(
-    cards,
-    set_year,
-    publisher,
-    set_name,
-    sport,
-    dim_set_lookup
-):
-    """
-    cards = output of BeckettParser.parse()
-    dim_set_lookup = { subset_id: subset_name }
-    """
+def build_json_from_flat_cards(cards, set_year, publisher, set_name, sport, dim_set_rows):
+    # Build lookup: id → canonical subset_name
+    subset_lookup = {row.id: row.subset_name for row in dim_set_rows}
 
-    output = {
-        "set_year": set_year,
-        "publisher": normalize(publisher),
-        "set_name": normalize(set_name),
-        "sport": normalize(sport),
-        "subsets": []
-    }
+    grouped = defaultdict(list)
 
-    # subset_id → subset object
-    subsets = {}
-
-    for card in cards:
-        sid = card["subset_id"]
-
-        # Create subset if not exists
-        if sid not in subsets:
-            subsets[sid] = {
-                "subset_id": sid,
-                "subset_name": normalize(dim_set_lookup.get(sid)),
-                "cards": []
-            }
-
-        subsets[sid]["cards"].append({
-            "card_number": normalize(card.get("card_number")),  # optional for Beckett
-            "player": normalize(card["player"]),
-            "team": normalize(card["team"]),
-            "raw": card["raw"],  # DO NOT NORMALIZE
+    for c in cards:
+        sid = c["subset_id"]
+        grouped[sid].append({
+            "card_number": c["card_number"],
+            "player": c["player"],
+            "team": c["team"],
+            "tags": c.get("tags", []),
+            "raw": c["raw"],
         })
 
-    # Convert dict → list
-    output["subsets"] = list(subsets.values())
+    subsets = []
+    for sid, card_list in grouped.items():
+        subsets.append({
+            "subset_id": sid,
+            "subset_name": subset_lookup.get(sid),
+            "cards": card_list,
+        })
 
-    return json.dumps(output, indent=2)
+    return json.dumps({
+        "set_year": set_year,
+        "publisher": publisher,
+        "set_name": set_name,
+        "sport": sport,
+        "subsets": subsets,
+    }, indent=2)
