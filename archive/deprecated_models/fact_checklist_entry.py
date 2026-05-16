@@ -7,12 +7,6 @@ class FactChecklistEntry(models.Model):
     audit‑grade: stores raw contributor data and full provenance.
     """
 
-    card_parallel = models.ForeignKey(
-        "mintcastiq.DimCardParallel",
-        on_delete=models.PROTECT,
-        related_name="checklist_entries",
-    )
-
     # Provenance
     source_file = models.CharField(max_length=255)
     source_sheet = models.CharField(max_length=255, null=True, blank=True)

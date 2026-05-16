@@ -10,7 +10,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .dispatcher import dispatch_parser
+from .dispatcher import dispatch_parse
 from .normalize import normalize_rows
 from .schema import validate_checklist
 from .writers import write_json
@@ -77,7 +77,7 @@ def main() -> None:
     # 1. Parse input file via dispatcher
     # ------------------------------------------------------------
     try:
-        raw_rows = dispatch_parser(args.input, args.company)
+        raw_rows = dispatch_parse(args.input, args.company)
     except Exception as exc:
         raise RuntimeError(f"Failed to parse input file '{args.input}': {exc}") from exc
 

@@ -1,11 +1,11 @@
 from django.db import models
 from mintcastiq.models.dim_set import DimSet
-from mintcastiq.models.dim_parallel import DimParallel
+from mintcastiq.models.ref_parallel import RefParallel
 
 class StagedCard(models.Model):
     # Nullable FKs
     cardset = models.ForeignKey(DimSet, null=True, on_delete=models.SET_NULL)
-    parallel = models.ForeignKey(DimParallel, null=True, on_delete=models.SET_NULL)
+    parallel = models.ForeignKey(RefParallel, null=True, on_delete=models.SET_NULL)
 
     # Raw ingest fields
     raw_name = models.CharField(max_length=64, null=True)

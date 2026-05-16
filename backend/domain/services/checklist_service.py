@@ -1,7 +1,7 @@
 import json
-from mintcastiq.models import dim_set
+from mintcastiq.models.dim_set import DimSet
 from mintcastiq.models.dim_card import DimCard
-from mintcastiq.models.dim_parallel import DimParallel
+from mintcastiq.models.ref_parallel import RefParallel
 def ingest_checklist(file_path):
     with open(file_path, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -23,7 +23,7 @@ def ingest_checklist(file_path):
             set_name=row["set"],
             subset_name=row["subset"]
         )
-        DimParallel.objects.get_or_create(
+        RefParallel.objects.get_or_create(
             set=set_obj,
             parallel_name=row["parallel"],
             print_run=normalize_print_run(row.get("printRun")),
