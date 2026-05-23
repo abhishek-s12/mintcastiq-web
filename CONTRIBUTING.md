@@ -1,127 +1,138 @@
 # Contributing to MintCastIQ
-
-MintCastIQ welcomes contributors who value clarity, reproducibility, and audit‑grade workflows. This guide outlines how to collaborate safely and effectively.
-
-
-## 🧭 Workflow Overview
-### 1. Fork and clone the repository
-External contributors should fork; collaborators may clone directly.
-
+MintCastIQ welcomes contributors who value clarity, reproducibility, and audit‑grade workflows.
+This document explains how to contribute, how to open issues, and how to submit PRs.
+For development setup, coding standards, and best practices, see [here](DEVELOPMENT_GUIDE.md)
+## 🧭 Contribution Workflow
+### 1. Fork or clone the repository
+External contributors: fork the repo
+Collaborators: clone directly
 ```bash
 git clone https://github.com/MintCastIQ/mintcastiq-web.git
 cd mintcastiq-web
 ```
 ### 2. Create a feature branch from develop
+All work must branch from develop, not main.
 ```bash
 git checkout develop
+git pull
 git checkout -b feature/<short-descriptor>
 ```
-Branches should be:
-- short‑lived
-- purpose‑specific
-- named clearly (feature/otp-service, bugfix/session-migration)
-
-### 3. Make focused changes
-- Work on one logical unit at a time. 
-- Keep changes isolated to a module or service when possible.
-
-### 4. Run tests
-All changes must pass the test suite before opening a PR.
-
+#### **Branch naming rules:**
+- short
+- descriptive
+- purpose\‑specific
+#### **Examples:**
+- feature/otp-service
+- bugfix/session-migration
+- docs/ingest-overview
+### 3. Make focused, isolated changes
+- One logical unit per branch
+- Keep scope tight
+- Avoid mixing unrelated changes
+**If your work touches multiple systems, open an Issue first to confirm alignment.**
+### 4. Run tests before committing
+All changes must pass the test suite.
 ```bash
 pytest
 ```
 ### 5. Commit with clear, contributor‑safe messages
+Use conventional commits:
 ```bash
 git commit -m "feat: implement OTP hashing service"
+git commit -m "fix: correct ingest normalization for Panini"
+git commit -m "docs: update ingest pipeline notes"
 ```
-### 6. Push and open a pull request
+Avoid:
+- ambiguous messages
+- personal data
+- references to private systems
+### 6. Push and open a Pull Request
 ```bash
 git push -u origin feature/<short-descriptor>
 ```
-### Open a PR against develop, not main.
+#### Open a PR against develop.
 
-## 📦 Pull Request Expectations
-Every PR must include:
-- Summary of changes
-- Reasoning (why this change exists)
-- Testing notes (what you validated)
-- Screenshots if UI‑related
-- Migration notes if schema changes occurred
-
-PRs are reviewed for:
+##### 📦 Pull Request Expectations
+**Every PR must include:**
+- Summary — what changed
+- Reasoning — why this change exists
+- Testing notes — what you validated
+- Screenshots (if UI‑related)
+- Migration notes (if schema changes occurred)
+**PRs are reviewed for:**
 - clarity
 - reproducibility
 - contributor safety
 - architectural alignment
-
-### Expect feedback — this is a forensic‑grade project, not a “just merge it” repo.
-
+**Expect feedback** — MintCastIQ is a forensic‑grade project, not a “just merge it” repo.
+## 🧩 Issues & Discussions
+### Open an Issue when:
+- proposing a new feature
+- reporting a bug
+- requesting clarification
+- planning a multi‑module change
+### Issues should include:
+- context
+- expected behavior
+- reproduction steps (if applicable)
+- proposed approach (optional but helpful)
+### Use Discussions for:
+- design questions
+- roadmap alignment
+- architectural proposals
+- contributor onboarding questions
 ## 👥 Contributor Roles
 ### External Contributors
 - Work from forks
 - Open PRs to develop
-- Can open issues but cannot be assigned to them
-
+- May open Issues
+- Cannot self‑assign Issues
 ### Collaborators
 - Added by maintainers
 - Can push branches directly
-- Can manage issues and self‑assign work
-
+- Can self‑assign Issues
+- Must still follow PR workflow
 ### Maintainers
 - Review and merge PRs
 - Enforce audit‑grade clarity
 - Maintain roadmap alignment
-- Ensure contributor safety and documentation quality
+- Ensure contributor safety
+- Manage documentation quality
 
 ## 🧹 Git Hygiene
-- Never commit secrets, credentials, or personal data
-- Ignore generated or local‑only files:
+Never commit:
+- secrets
+- credentials
+- personal data
+- API keys
+- real card images or metadata
+Ignore generated/local files
 ```Code
 node_modules/
 logs/
 webvenv/
 __pycache__/
 ```
-## Tag milestones clearly:
-
+Tag milestones clearly
 ```bash
 git tag -a v0.1.0 -m "Initial migration"
 git push origin v0.1.0
 ```
-## 🛠 Code & Development Standards
-### Code Style
-- Prefer explicitness over cleverness
-- Use descriptive, contributor‑safe names
-- Log intentionally for audit clarity
-
-## Documentation
-- Update README.md if usage changes
-- Update DEVELOPMENT_GUIDE.md for architectural or workflow changes
-- Document new services, models, or ingest behaviors
-
-## Testing
-- Add tests for new features
-- Ensure all existing tests pass
-- Avoid merging untested logic
-
 ## 🔒 Contributor Safety
-- MintCastIQ is designed to be contributor‑safe and privacy‑respecting.
-- Never commit personal data
-- Never commit secrets or API keys
-- Use environment variables for sensitive configuration
-- Follow the guidelines in PRIVACY.md
+MintCastIQ is designed to be contributor‑safe and privacy‑respecting.
+You must:
+- avoid committing personal data
+- avoid committing secrets
+- use environment variables for sensitive configuration
+- follow the guidelines in PRIVACY.md
 
-## 🌐 Project Scope
-- Web app: Primary focus (Django + DRF)
-- Mobile companion: Planned, but secondary
-- Audit‑grade clarity: Every contribution must be reproducible and traceable
+## 📎 Linked Documents
+To keep this file focused, all development‑related topics live elsewhere.
 
-## 🚀 Roadmap Alignment
-### Before starting major work:
-- Open an Issue or Discussion
-- Confirm alignment with the web‑first roadmap
-- Avoid speculative or unscoped features
+[DEVELOPMENT_GUIDE](DEVELOPMENT_GUIDE.md) — local setup, environment, best practices, coding standards.
+[PRIVACY](PRIVACY.md) — contributor safety, data handling rules.
+[README](README.md) — project overview, architecture, vision.
+[ROADMAP](ROADMAP.md) (optional) — long‑term direction.
 
 ## 🤝 Community Standards
 - Communicate clearly and respectfully
