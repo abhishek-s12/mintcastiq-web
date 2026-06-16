@@ -1,9 +1,11 @@
-from django.db import models
-from django.utils import timezone   
-from .soft_delete_mixin import SoftDeleteMixin
-from .dim_users import DimUsers
-
 class FactUsersOTP(SoftDeleteMixin):
+    """
+    Stores one-time password (OTP) records for user authentication.
+
+    Tracks OTP hashes, delivery methods, creation and expiration
+    timestamps, and consumption status for verification workflows.
+    """
+
     otp_id = models.AutoField(primary_key=True)
 
     user = models.ForeignKey(DimUsers, on_delete=models.PROTECT, null=False)

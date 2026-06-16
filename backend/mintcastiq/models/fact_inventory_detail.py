@@ -1,12 +1,12 @@
-from django.db import models
-from .soft_delete_mixin import SoftDeleteMixin
-from .fact_inventory import FactInventory
-from .fact_player_master import FactPlayerMaster
-from .fact_team_master import FactTeamMaster
-from .dim_grade import DimGrade
-from .base_identity import BaseIdentity
-
 class FactInventoryDetail(SoftDeleteMixin):
+    """
+    Represents an individual item within a user's inventory.
+
+    Stores collectible item details, including player and team
+    associations, grading information, quantity, acquisition
+    metadata, and supporting identifiers such as images and UPCs.
+    """
+
     detail_id = models.AutoField(primary_key=True)
 
     # Strict, non-nullable FKs

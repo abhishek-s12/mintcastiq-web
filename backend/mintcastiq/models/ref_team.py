@@ -3,6 +3,15 @@ from django.db import models
 from .enums import SportEnum, LeagueEnum
 
 class RefTeam(models.Model):
+    
+    """
+    Represents a reference team entity.
+
+    Stores standardized team information including team name,
+    sport, league, and optional metadata such as city and
+    abbreviation. Used for consistent team identification
+    across the application.
+    """
     name = models.CharField(max_length=100)
 
     sport = models.CharField(

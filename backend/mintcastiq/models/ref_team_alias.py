@@ -1,9 +1,16 @@
-# domain/models/team_alias.py
 from django.db import models
 from .enums import SportEnum, LeagueEnum
 from .ref_team import RefTeam
 
 class RefTeamAlias(models.Model):
+    """
+    Maps alternate team names to a canonical team record.
+
+    Stores aliases that may appear in source data and links
+    them to a standardized team entity for consistent team
+    identification across leagues and sports.
+    """
+
     alias = models.CharField(max_length=100)
 
     sport = models.CharField(

@@ -8,6 +8,15 @@ from .dim_card import DimCard
 
 
 class FactCardValidation(SoftDeleteMixin):
+    
+     """
+    Tracks the validation workflow for card records.
+
+    Manages validation status, reviewer assignments, batch
+    processing information, and approval or rejection states
+    used during card verification.
+    """
+    
     STATUS_PENDING = "pending"
     STATUS_ASSIGNED = "assigned"
     STATUS_APPROVED = "approved"

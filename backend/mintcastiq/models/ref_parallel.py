@@ -5,6 +5,14 @@ from .soft_delete_mixin import SoftDeleteMixin
 from .dim_set import DimSet
 
 class RefParallel(SoftDeleteMixin):
+    """
+    Represents a parallel variant within a card set.
+
+    Stores canonical and source-specific parallel names,
+    associated set information, and optional print run
+    metadata used for card classification.
+    """
+
     id = models.AutoField(primary_key=True)
     dim_set = models.ForeignKey(DimSet, on_delete=DO_NOTHING, null=False)
     name = models.CharField(max_length=50)        # canonical uppercase

@@ -5,6 +5,14 @@ from .base_identity import BaseIdentity
 from .soft_delete_mixin import SoftDeleteMixin
 
 class FactPlayerMaster(SoftDeleteMixin):
+    """
+    Represents a master record for player-card associations.
+
+    Stores standardized player information and links it
+    to specific card and parallel records for consistent
+    player identification and data management.
+    """
+
     id = models.AutoField(primary_key=True)
 
     full_name = models.CharField(max_length=128)

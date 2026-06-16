@@ -5,6 +5,14 @@ from .soft_delete_mixin import SoftDeleteMixin
 from .base_identity import BaseIdentity
 
 class FactTeamMaster(SoftDeleteMixin):
+    """
+    Represents a master record linking teams to card variations.
+
+    Stores team information and associates it with specific
+    card and parallel records to support standardized team
+    data management and lookups.
+    """
+
     id = models.AutoField(primary_key=True)
 
     full_name = models.CharField(max_length=128)
@@ -15,4 +23,3 @@ class FactTeamMaster(SoftDeleteMixin):
 
     class Meta:
         db_table = 'fact_team_master'
-
